@@ -598,6 +598,12 @@ pub async fn start_recording(
         .show(&app)
         .await;
 
+    if let ScreenCaptureTarget::Window { id } = &inputs.capture_target {
+        if let Err(e) = crate::target_select_overlay::focus_window(id.clone()).await {
+            warn!("Failed to focus window after showing controls: {}", e);
+        }
+    }
+
     if let Some(window) = CapWindowId::Main.get(&app) {
         let _ = general_settings
             .map(|v| v.main_window_recording_start_behaviour)
@@ -612,6 +618,12 @@ pub async fn start_recording(
             }
             .emit(&app);
             tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+    }
+
+    if let ScreenCaptureTarget::Window { id } = &inputs.capture_target {
+        if let Err(e) = crate::target_select_overlay::focus_window(id.clone()).await {
+            warn!("Failed to focus window before recording: {}", e);
         }
     }
 
